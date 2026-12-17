@@ -19,18 +19,22 @@
     },
     {
       "package": "/Users/timrekelj/.config/opencode/plugins/discord-presence",
-      "options": { "clientId": "1572915619710632017" }
-    }
+      "options": {
+        "clientId": "1572915619710632017"
+      }
+    },
+    "opencode-mobile-notifications"
   ],
   "mcp": {
     "servers": {
-      "linear": {
+      "contextforge": {
         "type": "remote",
-        "url": "https://mcp.linear.app/mcp"
-      },
-      "sentry": {
-        "type": "remote",
-        "url": "https://mcp.sentry.dev/mcp"
+        "url": "https://mcp.timrekelj.si/mcp",
+        "oauth": false,
+        "protocol": "auto",
+        "headers": {
+          "Authorization": "Bearer {file:~/.config/opencode/secrets/contextforge-token}"
+        }
       },
       "figma": {
         "type": "remote",
@@ -53,17 +57,6 @@
         "environment": {
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
         }
-      },
-      "flowcrit": {
-        "type": "remote",
-        "url": "https://flowcrit.timrekelj.si/mcp",
-        "headers": {
-          "Authorization": "Bearer {file:~/.config/opencode/secrets/flowcrit-token}"
-        }
-      },
-      "mixpanel": {
-        "type": "remote",
-        "url": "https://mcp.mixpanel.com/mcp"
       },
       "1password": {
         "type": "local",
@@ -116,6 +109,7 @@
   },
   "experimental": {
     "todo": true,
-    "background_compaction": true
+    "background_compaction": true,
+    "mcp_apps": true
   }
 }

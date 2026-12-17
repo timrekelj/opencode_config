@@ -9,3 +9,4 @@ service.json
 !/plugins/*/package.json
 !/plugins/*/bun.lock
 /secrets/
+.env
