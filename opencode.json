@@ -1,13 +1,12 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
-    "~/.config/opencode/plugins/github",
-    "~/.config/opencode/plugins/devices",
-    "~/.config/opencode/plugins/x-view",
-    "~/.config/opencode/plugins/task-manager",
-    "~/.config/opencode/plugins/wallpaper",
+    "./plugins/github",
+    "./plugins/devices",
+    "./plugins/x-view",
+    "./plugins/task-manager",
     {
-      "package": "~/.config/opencode/plugins/usage-view",
+      "package": "./plugins/usage-view",
       "options": {
         "aliases": {
           "claude-agent/opus": "claude-opus-5-5",
@@ -18,7 +17,7 @@
       }
     },
     {
-      "package": "~/.config/opencode/plugins/discord-presence",
+      "package": "./plugins/discord-presence",
       "options": {
         "clientId": "1572915619710632017"
       }
@@ -51,7 +50,7 @@
       "browse": {
         "type": "local",
         "command": [
-          "/Users/timrekelj/.local/bin/browse",
+          "{env:HOME}/.local/bin/browse",
           "mcp"
         ],
         "environment": {
@@ -61,7 +60,7 @@
       "1password": {
         "type": "local",
         "command": [
-          "/Applications/1Password.app/Contents/MacOS/1password-mcp"
+          "{file:./machine/1password-mcp-path}"
         ]
       }
     }

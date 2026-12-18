@@ -10,3 +10,6 @@ service.json
 !/plugins/*/bun.lock
 /secrets/
 .env
+
+/machine/
+/.setup-hash
