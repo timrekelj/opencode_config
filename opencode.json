@@ -62,6 +62,13 @@
         "command": [
           "{file:./machine/1password-mcp-path}"
         ]
+      },
+      "x86sim": {
+        "type": "local",
+        "command": [
+          "/home/timrekelj/Applications/x86sim/x86sim",
+          "mcp"
+        ]
       }
     }
   },
