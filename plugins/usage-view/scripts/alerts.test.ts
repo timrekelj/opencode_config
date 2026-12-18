@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { alertsFor, parseThresholds } from "../src/gui/alerts"
+import { alertsFor, parseThresholds } from "../gui/alerts.ts"
 import type { LimitsResult } from "../src/types"
 
 const result = (used: number[], extra: Partial<LimitsResult["providers"][number]> = {}): LimitsResult => ({

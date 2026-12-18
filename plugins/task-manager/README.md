@@ -10,7 +10,7 @@ every listening TCP port. Nothing here needs sudo.
   everything it started are marked, so you can see what OpenCode is running.
 - **Ports**: listening TCP ports with the owning process.
 - **Kill**: SIGTERM, or SIGKILL when forced. pid 1, the OpenCode server and its parent are refused.
-- **Panel**: the GUI part (`src/gui.tsx`) shows all of this in a "Task Manager" side panel (also a settings page),
+- **Panel**: the GUI part (`gui/plugin.toml` + `gui/init.ts`, no build step) shows all of this in a "Task Manager" side panel (also a settings page),
   with four views:
   - **Overview**: cards for CPU (total, user/system, per-core bars, load average, sparkline), Memory (app, wired,
     compressed and cached segments, pressure badge, swap, sparkline), GPU (hidden when absent), Network (rates,
@@ -29,7 +29,7 @@ every listening TCP port. Nothing here needs sudo.
 - **Alerts**: every 30 seconds, whether or not the panel is open, a toast appears once when memory pressure turns
   critical (again after it was back to normal) and once for each process that stays above 90% CPU for three checks in
   a row, with a button that opens the panel. Turn them off with the plugin option `"alerts": false` in
-  `opencode.json`, or with the "Alerts" checkbox in the panel (remembered in localStorage).
+  `opencode.json`, or with the "Alerts" checkbox in the panel (remembered by the plugin's store).
 
 ## Sources
 
@@ -70,10 +70,10 @@ The RPC contract is in `src/rpc.ts` (`snapshot`, `processes`, `ports`, `kill`) a
 
 ```sh
 bun install
-bun run dev        # vite build --watch
-bun run typecheck
+bun run typecheck  # server part and gui/
 bun test scripts   # parsers, process tree tagging, kill guards
 ```
 
 The server part (`src/index.ts`, `src/sampler.ts`, `src/collect/`) runs from source. Restart the service after
-changing it: `opencode service restart`.
+changing it: `opencode service restart`. The GUI part loads from `gui/` directly; run the desktop app with
+`--plugin-hot` to reload it on save.

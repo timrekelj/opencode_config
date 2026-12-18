@@ -1,0 +1,8 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "x-view"
+name = "X"
+version = "0.3.0"
+contract = "1.21"
+description = "x.com as a tab in the session side panel"
+entry = "init.ts"
+capabilities = ["embeds"]

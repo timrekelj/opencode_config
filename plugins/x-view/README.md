@@ -3,25 +3,25 @@
 x.com as a tab in the OpenCode Desktop session side panel, next to the Pull requests, Usage and Devices tabs. Log
 in once and it stays logged in across restarts.
 
-The desktop's built-in browser pane forgets its cookies when OpenCode restarts, and x.com sends
-`X-Frame-Options: SAMEORIGIN`, so an iframe can't show it either. Instead, the plugin's main-process part creates its
-own `WebContentsView` in the `persist:x-view` partition (cookies on disk, encrypted with the macOS Keychain) and embeds
-it in the panel tab. The partition is separate from the agent's browser pane, so the agent's browser tools never see
-your X login.
+x.com sends `X-Frame-Options: SAMEORIGIN`, so an iframe can't show it. The plugin's GUI (`gui/plugin.toml`, the
+Rune plugin API, capability `embeds`) creates an isolated embedded web surface with the `Embeds` service and shows it
+in the panel tab. The surface is separate from the agent's browser pane, so the agent's browser tools never see it.
 
-- Navigation stays on x.com / twitter.com. Other links (t.co targets, articles) open in the default browser.
-- "Sign in with Google / Apple" opens in a small popup window that shares the partition. The view sends a plain
-  Chrome user agent, without the Electron and app tokens Google rejects as an embedded browser.
-- One view per app window, created the first time the tab shows. Closing the tab closes the view; the login stays.
-- To log out for good, log out inside X.
+- Navigation stays on x.com / twitter.com (and Google / Apple sign-in hosts). Other pages are undone with Back and
+  open in the default browser.
+- One embed per window, created the first time the tab shows. Closing the tab closes the embed.
+- Not verified: whether the embed keeps its cookies across restarts (the host documents embeds as isolated private
+  contexts). If it doesn't, you log in again after a restart.
+- Not ported: the Electron-only popup window for "Sign in with Google / Apple", the Chrome user agent override and
+  the DevTools button. Use the email login, or a redirect flow that stays inside the tab.
 
 ## Where it shows
 
-- **X** item in the session panel **+** menu.
+- **X** entry in the session panel **+** menu / New tab view.
 - **Open X** command (bind a key in Settings > Shortcuts via the `x-view.open` keybind).
 
 The toolbar has back, forward, reload, the current address (click it to go back to the start page), open in the
-default browser, and DevTools.
+default browser.
 
 ## Options (in `opencode.json`)
 
@@ -48,17 +48,16 @@ running session on any server the app lists unlocks it. A lock icon in the toolb
 ## Layout
 
 - `src/index.ts`: server part, a no-op. The plugin only needs the package entry and its options.
-- `src/contract.ts`: the `XView` Ipc between windows and main: page state (url, loading, back/forward) and the
-  toolbar's methods.
-- `src/main.ts`: main process. The persistent partition, its user agent, one embedded view per window, and the
-  navigation and popup rules.
-- `src/gui.tsx`: window setup. Registers the panel tab, the menu item and the command.
-- `src/gui/view.tsx`: the tab: toolbar and embed.
+- `gui/plugin.toml`: GUI manifest (contract 1.22, capability `embeds`). `package.json` exports it as
+  `./gui-experimental`.
+- `gui/init.ts`: window half: the panel tab (toolbar and embed), the Open X command, navigation guard and idle lock.
+- `gui/lock.ts`: the script injected into the page for the idle lock.
 
 ## Development
 
+There is no build step: the desktop loads `gui/*.ts` directly.
+
 ```sh
 bun install
-bun run dev        # vite build --watch; each rebuild reloads the GUI in every window
-bun run typecheck
+bun run typecheck   # server part and gui/
 ```

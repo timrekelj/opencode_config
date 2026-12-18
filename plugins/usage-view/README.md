@@ -8,6 +8,25 @@ because `cost` is then 0 everywhere and the model catalog's prices are zeroed.
 - **Usage** side-panel tab: in the session panel **+** menu, or the *Show usage* command.
 - **Settings → Usage**: works without an open session. *Show usage* opens this page when no session is open.
 
+## Machines
+
+When the app lists more than one server (for example the Mac's own and a remote box), the Usage view's toolbar has a
+**Machine** switch: **All machines** (the default) or one server. All machines loads every server in parallel and sums
+sessions, tokens, cost, tools, models, activity and deleted-session usage; the cost and tokens cards show each machine's
+share. Active days and the streak are recomputed from the merged activity, and a tool's p50 is the call-weighted mean of
+the servers' medians.
+
+- A server that is offline, unhealthy or fails is skipped, and a notice lists it with the reason.
+- A server without this plugin's server part still counts through OpenCode's stats; a notice says its deleted-session
+  data is missing. Session scope needs the server part, so such a server is skipped there.
+- **Session** scope applies to the server that owns the session, and the switch shows only that server. **Project** scope
+  matches by project id on every server (a server without the project contributes nothing).
+- The Limits view and the limit alerts stay on the window's current server: limits belong to the provider account.
+- The merge is a pure function in `gui/merge.ts`, tested in `scripts/merge.test.ts`.
+
+All money in the GUI shows exactly two decimals (`$111.49`, `<$0.01` for a nonzero amount under a cent) through
+`dollars` in `gui/format.ts`.
+
 ## Limits view
 
 The toolbar's **Usage / Limits** toggle switches to subscription limits, reported by the providers themselves (not estimated
@@ -119,19 +138,22 @@ marked deleted and its usage is added to OpenCode's own stats for the same range
 - `src/limits.ts`: the `limits` RPC: Claude Code, Codex and OpenCode Go subscription limits, cached for 60 seconds.
 - `src/pricing.ts`: models.dev fetch, cache and model matching.
 - `src/rpc.ts`: RPC definition, in portable JSON Schema.
-- `src/gui.tsx`: GUI entry. Registers the panel, menu item, command and settings page.
-- `src/gui/api.ts`: loads the data with `session.stats` (one call per chart bucket, in parallel), and
+- `gui/plugin.toml`: the GUI manifest (contract 1.22, `server-write` capability). The GUI is plain TypeScript the app
+  loads directly: there is no build step.
+- `gui/init.ts`: window half. Registers the panel, menu item, command, settings page and the limit alerts.
+- `gui/api.ts`: loads the data with `GET /api/experimental/session/stats` (one call per chart bucket, in parallel), and
   the `prices` and `retained` RPCs, and adds the deleted sessions' usage to the stats. In session scope it makes one
   `session` RPC call with every range instead (two for All time, the first to find the earliest message). The heatmap loads separately
   through the `daily` RPC, so changing the range does not refetch the year.
-- `src/gui/usage.tsx`: the view. `src/gui/format.ts` holds the number formatting. `src/gui/style.css` holds the styles.
+- `gui/usage.ts`, `gui/limits.ts`: the Usage and Limits views, built from `ui.*` nodes. `gui/format.ts` holds the number
+  formatting, `gui/alerts.ts` the alert thresholds, `gui/common.ts` shared helpers.
 
 ## Development
 
 ```sh
 bun install
-bun run build      # or: bun run dev (vite build --watch)
-bun run typecheck
+bun run typecheck  # server part and gui/
+bun test scripts
 ```
 
 Test the RPC with a private server:

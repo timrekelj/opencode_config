@@ -1,0 +1,9 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "devices"
+name = "Devices"
+version = "0.1.0"
+contract = "1.21"
+entry = "init.ts"
+description = "iOS simulators and Android emulators in a side panel"
+capabilities = ["server-write", "embeds"]
+os = ["macos", "linux", "windows"]

@@ -6,13 +6,13 @@ iOS simulators and Android emulators in an OpenCode Desktop side panel, the way 
   by platform, running ones first, each Running / Stopped / Unavailable. Click a running device to open it, a
   stopped one to start it and then open it. The stop button powers a device off.
 - **One tab per device**: the live screen, which you can tap, swipe and type into. Open several devices and switch
-  between their tabs. The toolbar has All devices, Reload, Power off, Open in browser and DevTools.
+  between their tabs. The toolbar has All devices, Inspector, Reload, Power off and Open in browser.
 - Commands: *Open devices*, *Open device…* (searchable picker), *Restart device hub*.
 
 The server part runs [expo-device-hub](https://github.com/expo/expo-device-hub) (the same pinned version T3 Code
 uses) on free loopback ports: one hub to boot and shut down devices, plus one per opened device, locked to it with
-`--single-device`. A device's hub stops when the device stops; all of them stop with the server. The desktop main
-process loads each device's hub page in an embedded view in its tab.
+`--single-device`. A device's hub stops when the device stops; all of them stop with the server. The GUI loads each device's hub page in an
+isolated embed (`Embeds` service) in its tab.
 
 - iOS needs Xcode. Android needs the Android SDK (`~/Library/Android/sdk`, or `ANDROID_HOME`) and a JDK for
   `avdmanager`; Android Studio's bundled JDK is found automatically.
@@ -23,9 +23,10 @@ process loads each device's hub page in an embedded view in its tab.
 
 ```sh
 bun install
-bun run dev        # vite build --watch
-bun run typecheck
+bun run typecheck  # server part and gui/
 ```
+
+The GUI is `gui/plugin.toml` + `gui/init.ts`, loaded by OpenCode Desktop directly (no build step).
 
 The server part (`src/index.ts`, `src/hub.ts`) runs from source. Restart the service after changing it:
 `opencode service restart`.

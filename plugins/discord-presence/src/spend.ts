@@ -1,7 +1,7 @@
 // Pure spend calculation: usage-view's daily rows plus prices in, today's estimated API cost out. No IO.
 import { UsageView } from "../../usage-view/src/rpc"
 import { modelKey, type ModelKey, type Price } from "../../usage-view/src/types"
-import { estimate, type Tokens } from "../../usage-view/src/gui/format"
+import { estimate, type Tokens } from "../../usage-view/gui/format"
 
 export type DailyRows = {
   days: { models: { model: ModelKey; cost: number; tokens: Tokens }[] }[]

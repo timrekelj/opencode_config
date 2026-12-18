@@ -1,0 +1,11 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "task-manager"
+name = "Task Manager"
+version = "0.2.0"
+contract = "1.21"
+entry = "init.ts"
+description = "CPU, memory, GPU, network, disk and power overview, processes, OpenCode process tree, listening ports, quit and alerts"
+capabilities = ["server-write"]
+
+[[stores]]
+name = "alerts"

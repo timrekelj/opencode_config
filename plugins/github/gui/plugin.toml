@@ -1,0 +1,8 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "github"
+name = "GitHub"
+version = "0.1.0"
+contract = "1.21"
+entry = "init.ts"
+description = "Local git branches and commit graph in the side panel, with a composer branch pill"
+capabilities = ["server-write"]

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { execFileSync } from "node:child_process"
 import * as git from "../src/git"
-import { layoutGraph } from "../src/gui/graph"
+import { layoutGraph } from "../gui/graph"
 
 const root = mkdtempSync(join(tmpdir(), "gg-test-"))
 const origin = join(root, "origin.git")

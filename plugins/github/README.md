@@ -16,11 +16,12 @@ Local git branches in the OpenCode Desktop side panel, plus an automatic `/revie
 
 ```sh
 bun install
-bun run dev        # vite build --watch; each rebuild reloads the GUI in every window
-bun run typecheck
+bun run typecheck   # server part (src/) and GUI part (gui/)
 bun run test
-bun run build   # writes dist/gui-experimental.cjs
 ```
+
+The GUI part (`gui/`, manifest `gui/plugin.toml`) has no build step: OpenCode Desktop loads the TypeScript directly.
+Run with `--plugin-hot` to reload it on save. It calls the server part through `Server.RpcAsync` (`server-write` capability).
 
 The server part (`src/index.ts`) runs from source. Restart the service after changing it: `opencode service restart`.
 
