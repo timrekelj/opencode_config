@@ -1,13 +1,13 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
-    "/Users/timrekelj/.config/opencode/plugins/github",
-    "/Users/timrekelj/.config/opencode/plugins/devices",
-    "/Users/timrekelj/.config/opencode/plugins/x-view",
-    "/Users/timrekelj/.config/opencode/plugins/task-manager",
-    "/Users/timrekelj/.config/opencode/plugins/wallpaper",
+    "~/.config/opencode/plugins/github",
+    "~/.config/opencode/plugins/devices",
+    "~/.config/opencode/plugins/x-view",
+    "~/.config/opencode/plugins/task-manager",
+    "~/.config/opencode/plugins/wallpaper",
     {
-      "package": "/Users/timrekelj/.config/opencode/plugins/usage-view",
+      "package": "~/.config/opencode/plugins/usage-view",
       "options": {
         "aliases": {
           "claude-agent/opus": "claude-opus-5-5",
@@ -18,7 +18,7 @@
       }
     },
     {
-      "package": "/Users/timrekelj/.config/opencode/plugins/discord-presence",
+      "package": "~/.config/opencode/plugins/discord-presence",
       "options": {
         "clientId": "1572915619710632017"
       }
