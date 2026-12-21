@@ -1,11 +1,43 @@
 import { execFile } from "node:child_process"
 import { createHash, randomUUID } from "node:crypto"
+import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { homedir } from "node:os"
-import { join } from "node:path"
+import { isAbsolute, join } from "node:path"
 import { promisify } from "node:util"
-import type { Database } from "./ledger"
 import type { LimitProvider, LimitReset, LimitWindow, LimitsResult } from "./types"
+
+/** Minimal read-only handle on OpenCode's database, used for the credential table. */
+export interface Database {
+  all(sql: string, ...params: unknown[]): any[]
+  close(): void
+}
+
+// Not opened read-only: a read-only connection cannot open a WAL database whose -shm file is missing.
+// Only SELECTs are run.
+export async function openDatabase(path: string): Promise<Database> {
+  let bun: any
+  try {
+    bun = await import("bun:sqlite" as string)
+  } catch {}
+  if (bun) {
+    const db = new bun.Database(path, { readwrite: true, create: false })
+    return { all: (sql, ...params) => db.query(sql).all(...params), close: () => db.close() }
+  }
+  const { DatabaseSync } = await import("node:sqlite" as string)
+  const db = new DatabaseSync(path)
+  return { all: (sql, ...params) => db.prepare(sql).all(...params), close: () => db.close() }
+}
+
+export function defaultDatabasePath(channel?: string): string {
+  const xdg = process.env.XDG_DATA_HOME?.trim()
+  const dir =
+    process.env.OPENCODE_DATA_DIR?.split(",")[0]?.trim() ||
+    join(xdg && isAbsolute(xdg) ? xdg : join(homedir(), ".local", "share"), "opencode")
+  const main = join(dir, "opencode.db")
+  const named = channel ? join(dir, "opencode-" + channel + ".db") : undefined
+  return existsSync(main) || !named || !existsSync(named) ? main : named
+}
 
 const execFileAsync = promisify(execFile)
 
@@ -365,7 +397,7 @@ async function fetchGo(credentials: GoCredentials, signal: AbortSignal, fetcher:
     throw new Error("OpenCode Console token expired; sign in again with /connect")
   }
   const response = await fetcher("https://opencode.ai/inference/go/v1/usage", {
-    headers: { Authorization: `Bearer ${credentials.token}`, Accept: "application/json", "User-Agent": "usage-view/0.1" },
+    headers: { Authorization: `Bearer ${credentials.token}`, Accept: "application/json", "User-Agent": "limits/0.1" },
     signal,
   })
   if (response.status === 401) throw new Error("OpenCode credentials invalid; sign in again with /connect")

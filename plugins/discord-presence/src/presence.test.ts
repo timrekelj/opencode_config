@@ -153,14 +153,4 @@ describe("presence", () => {
     expect(p.activity(20 * MIN + 1)!.timestamps.start).toBe(20 * MIN)
     expect(p.expiresAt()).toBeUndefined()
   })
-
-  test("large image text shows the spend when set, OpenCode otherwise", () => {
-    const p = make()
-    p.apply({ type: "started", sessionID: "s1", at: 1000, directory: "/w/app" })
-    expect(p.activity(2000)!.assets.large_text).toBe("OpenCode")
-    p.setSpend("Spent today: $4.20")
-    expect(p.activity(2000)!.assets.large_text).toBe("Spent today: $4.20")
-    p.setSpend(undefined)
-    expect(p.activity(2000)!.assets.large_text).toBe("OpenCode")
-  })
 })

@@ -67,7 +67,7 @@ test("fetchGo calls the endpoint with the bearer token", async () => {
   expect(provider.windows).toHaveLength(3)
   expect(seen?.url).toBe("https://opencode.ai/inference/go/v1/usage")
   expect(seen?.init.headers.Authorization).toBe("Bearer t")
-  expect(seen?.init.headers["User-Agent"]).toBe("usage-view/0.1")
+  expect(seen?.init.headers["User-Agent"]).toBe("limits/0.1")
 })
 
 test("fetchGo rejects an expired token without a request", async () => {

@@ -2,17 +2,15 @@ import plugin from "@opencode/plugin"
 import ui from "@opencode/ui"
 import { alertsFor, CHECK_MS, FIRST_CHECK_MS, parseThresholds } from "./alerts.ts"
 import { createApi, loadLimits } from "./api.ts"
-import type { Env, Prefs, Target } from "./common.ts"
-import type { Machine } from "./api.ts"
-import { createUsageView } from "./usage.ts"
+import type { Env, Target } from "./common.ts"
+import { createLimitsView } from "./limits.ts"
 
-const PANEL = "usage"
+const PANEL = "limits"
 const ICON = "window-analytics"
 
 export default plugin.defineWindow((ctx) => {
   const Server = ctx.GetService("Server")
   const Sessions = ctx.GetService("Sessions")
-  const Servers = ctx.GetService("Servers")
   const Layout = ctx.GetService("Layout")
   const Toast = ctx.GetService("Toast")
   const Dialog = ctx.GetService("Dialog")
@@ -21,26 +19,13 @@ export default plugin.defineWindow((ctx) => {
 
   const changed = ctx.CreateSignal<[]>()
   const api = createApi(Server, Sessions)
-  // Shared by the panel and the settings page so both remember the same choices while the app runs.
-  const prefs: Prefs = { view: "usage", range: "7d", scope: "project", metric: "cost", machine: "all" }
-  // A server whose last health check failed is skipped without a request; any other failure shows up as one.
-  const machines = (): Machine[] =>
-    Servers.List().map((server) => {
-      const health = Servers.Health(server.key)
-      return {
-        key: server.key,
-        name: server.name || (server.isLocal ? "This Mac" : server.key),
-        unavailable: health?.incompatible ? "incompatible version" : health && !health.healthy && !health.checking ? "not responding" : undefined,
-      }
-    })
-  const env: Env = { api, prefs, machines, changed, toast: Toast, dialog: Dialog, system: System }
+  const env: Env = { api, changed, toast: Toast, dialog: Dialog, system: System }
 
-  const panelView = createUsageView(env)
-  const pageView = createUsageView(env)
+  const panelView = createLimitsView(env)
+  const pageView = createLimitsView(env)
 
   Sessions.RoutedChanged.Connect(() => changed.Fire())
   Server.Connected.Connect(() => changed.Fire())
-  Servers.Changed.Connect(() => changed.Fire())
 
   const targetFor = (sessionId: string | undefined, directory: string | undefined, width: number | undefined): Target => {
     const session = sessionId ? Sessions.Get(sessionId) : null
@@ -62,15 +47,15 @@ export default plugin.defineWindow((ctx) => {
 
   ctx.AddPanel({
     id: PANEL,
-    title: "Usage",
+    title: "Limits",
     icon: ICON,
     fallback: true,
-    mobile: { title: "Usage", order: 70, kind: "menu", icon: ICON },
+    mobile: { title: "Limits", order: 70, kind: "menu", icon: ICON },
     render: (view, props) => {
       const target = targetFor(props.sessionId, props.directory, props.width)
       const session = props.sessionId ? Sessions.Get(props.sessionId) : null
       return view.Memo(
-        "usage-panel",
+        "limits-panel",
         `${props.sessionId}:${props.width}:${session?.projectId}:${session?.title}:${minute()}:${changed.Version()}`,
         () => ui.box({ w: "full", h: "full", scrollY: true }, [panelView.render(view, target)]),
       )
@@ -79,21 +64,21 @@ export default plugin.defineWindow((ctx) => {
 
   ctx.AddSettingsPage({
     id: PANEL,
-    title: "Usage",
+    title: "Limits",
     icon: ICON,
     entries: [
       {
         id: PANEL,
-        title: "Usage",
-        description: "Token usage and estimated API cost",
-        keywords: "usage tokens cost billing spend stats",
+        title: "Limits",
+        description: "Subscription limits for Claude Code, Codex and OpenCode Go",
+        keywords: "limits subscription quota rate limit usage",
       },
     ],
     render: (view) => {
       const routed = Sessions.Routed()
       const target = targetFor(routed?.id, undefined, undefined)
       return view.Memo(
-        "usage-page",
+        "limits-page",
         `${routed?.id}:${routed?.projectId}:${routed?.title}:${minute()}:${changed.Version()}`,
         () => pageView.render(view, target),
       )
@@ -102,9 +87,9 @@ export default plugin.defineWindow((ctx) => {
 
   ctx.AddCommand({
     id: "open",
-    title: "Show usage",
-    group: "Usage",
-    keywords: "usage tokens cost billing spend stats models",
+    title: "Show limits",
+    group: "Limits",
+    keywords: "limits subscription quota rate limit",
     run: open,
   })
 
@@ -118,11 +103,7 @@ export default plugin.defineWindow((ctx) => {
       stopped = true
     })
 
-    const showLimits = () => {
-      prefs.view = "limits"
-      changed.Fire()
-      open()
-    }
+    const showLimits = () => open()
     const check = async () => {
       try {
         const result = await loadLimits(api, { directory: Sessions.Routed()?.directory })

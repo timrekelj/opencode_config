@@ -1,47 +1,22 @@
 import { Plugin } from "@opencode/plugin"
-import { DEFAULT_RETENTION_DAYS, defaultDatabasePath, Ledger, type Database } from "./ledger"
-import { Limits } from "./limits"
-import { parseAliases, Pricing } from "./pricing"
-import { UsageView } from "./rpc"
-import { sessionUsage } from "./session"
-import type { ModelKey } from "./types"
-
-// The server loads the plugin once per location; they all share one ledger. The key is versioned and each entry is
-// checked against this module's Ledger class, so a reload with new code never keeps an instance of the old one.
-const SHARED = Symbol.for("usage-view.ledger.v2")
-type Shared = { ledger: Ledger; refs: number; stop: () => void }
-const registry = globalThis as typeof globalThis & { [SHARED]?: Map<string, Shared> }
+import { defaultDatabasePath, Limits, openDatabase, type Database } from "./limits"
+import { Limits as LimitsRpc } from "./rpc"
 
 export default Plugin.define({
-  id: "usage-view",
+  id: "limits",
   async setup(ctx) {
-    const pricing = new Pricing(
-      typeof ctx.options.url === "string" ? ctx.options.url : undefined,
-      fetch,
-      parseAliases(ctx.options.aliases),
-    )
     const path = typeof ctx.options.database === "string" ? ctx.options.database : defaultDatabasePath(ctx.app.channel)
-    const ledgers = (registry[SHARED] ??= new Map())
-    let shared = ledgers.get(path)
-    // An entry from before a code reload belongs to the old module; its instances stop it on their own cleanup.
-    if (shared && !(shared.ledger instanceof Ledger)) shared = undefined
-    if (!shared) {
-      const days = Number(ctx.options.retentionDays)
-      const ledger = new Ledger(
-        ctx.storage,
-        path,
-        (message) => console.warn(`usage-view: ${message}`),
-        Number.isFinite(days) && days > 0 ? days : DEFAULT_RETENTION_DAYS,
-      )
-      const stop = ledger.start((signal) =>
-        ctx.event.subscribe({ types: ["session.step.ended", "session.compaction.ended", "session.deleted"], signal }),
-      )
-      shared = { ledger, refs: 0, stop }
-      ledgers.set(path, shared)
+
+    // Opens OpenCode's database on demand so the credential table can be read for the OpenCode Go token.
+    const read = async <T>(fn: (db: Database) => T): Promise<T> => {
+      const db = await openDatabase(path)
+      try {
+        return fn(db)
+      } finally {
+        db.close()
+      }
     }
-    shared.refs++
-    const ledger = shared.ledger
-    const limits = new Limits((fn) => ledger.read(fn))
+    const limits = new Limits(read)
 
     const handle =
       <I>(fn: (input: I, signal: AbortSignal) => Promise<unknown>) =>
@@ -55,47 +30,11 @@ export default Plugin.define({
         }
       }
 
-    await ctx.rpc.register(UsageView, {
-      prices: handle<{ models?: ModelKey[]; refresh?: boolean }>((i) =>
-        pricing.prices(Array.isArray(i?.models) ? i.models : [], i?.refresh === true),
-      ),
-      retained: handle<{ ranges?: { from?: number; to: number }[]; project?: string }>((i) =>
-        ledger.retained({
-          ranges: Array.isArray(i?.ranges) ? i.ranges : [],
-          project: typeof i?.project === "string" ? i.project : undefined,
-        }),
-      ),
-      session: handle<{ sessionID: string; ranges?: { from?: number; to: number }[]; timezone?: string; tools?: boolean }>(
-        (i) =>
-          ledger.read((db: Database) =>
-            sessionUsage(db, {
-              sessionID: String(i?.sessionID),
-              ranges: Array.isArray(i?.ranges) ? i.ranges : [],
-              timezone: typeof i?.timezone === "string" ? i.timezone : undefined,
-              tools: i?.tools === true,
-            }),
-          ),
-      ),
-      daily: handle<{ from?: number; to?: number; project?: string; session?: string; timezone?: string }>((i) =>
-        ledger.daily({
-          from: typeof i?.from === "number" ? i.from : 0,
-          to: typeof i?.to === "number" ? i.to : Date.now(),
-          project: typeof i?.project === "string" ? i.project : undefined,
-          session: typeof i?.session === "string" ? i.session : undefined,
-          timezone: typeof i?.timezone === "string" ? i.timezone : undefined,
-        }),
-      ),
+    await ctx.rpc.register(LimitsRpc, {
       limits: handle<{ refresh?: boolean }>((i, signal) => limits.limits(i?.refresh === true, signal)),
       redeemReset: handle<{ provider?: string; creditId?: string }>((i, signal) =>
         limits.redeemReset(String(i?.provider), String(i?.creditId ?? ""), signal),
       ),
     })
-
-    const mine = shared
-    return () => {
-      if (--mine.refs > 0) return
-      mine.stop()
-      if (ledgers.get(path) === mine) ledgers.delete(path)
-    }
   },
 })
