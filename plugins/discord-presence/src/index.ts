@@ -1,6 +1,5 @@
 import { Plugin } from "@opencode/plugin"
 import { DiscordIpc } from "./ipc"
-import { createSpendRefresher } from "./refresher"
 import { Presence, type ModelRef, type PresenceEvent } from "./presence"
 import { createTrace, defaultTracePath, type TraceKind } from "./trace"
 
@@ -40,7 +39,6 @@ function create(
   largeImage: string,
   idleTimeoutMs: number,
   maxDetailsLength: number,
-  showSpend: boolean,
   trace?: (kind: TraceKind, reason?: string) => void,
 ): Shared {
   const names = new Map<string, string>()
@@ -65,21 +63,6 @@ function create(
   }
 
   const owner = () => shared.contexts[0]
-
-  const spend = showSpend
-    ? createSpendRefresher({
-        rpc: () => {
-          const ctx = owner()
-          return ctx ? (definition) => ctx.rpc(definition as any) : undefined
-        },
-        onText: (text) => {
-          presence.setSpend(text)
-          publish()
-        },
-        log,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      })
-    : undefined
 
   const loadNames = async (ctx: Context) => {
     try {
@@ -127,8 +110,6 @@ function create(
     }
     presence.apply(next)
     publish()
-    if (next.type === "ended") void spend?.refresh()
-    spend?.setWorking(presence.isWorking())
   }
 
   shared.restart = () => {
@@ -137,7 +118,6 @@ function create(
     if (!ctx) return
     const mine = (controller = new AbortController())
     void loadNames(ctx)
-    void spend?.refresh()
     void (async () => {
       try {
         for await (const event of ctx.event.subscribe({ types: [...TYPES], signal: mine.signal })) {
@@ -150,7 +130,6 @@ function create(
   }
   shared.stop = () => {
     controller?.abort()
-    spend?.stop()
     clearTimeout(expiry)
     void ipc.close()
   }
@@ -172,8 +151,6 @@ export default Plugin.define({
     const maxDetails = Number(ctx.options.maxDetailsLength)
     const maxDetailsLength = Number.isInteger(maxDetails) && maxDetails > 0 ? maxDetails : DEFAULT_MAX_DETAILS
 
-    const showSpend = ctx.options.showSpend !== false
-
     let shared = registry[SHARED]
     // A shared entry from an older code load or another client id is replaced; its own instances stop it on cleanup.
     if (shared && shared.key !== clientId) {
@@ -183,7 +160,7 @@ export default Plugin.define({
     const debugPath =
       typeof ctx.options.debugLogPath === "string" && ctx.options.debugLogPath ? ctx.options.debugLogPath : defaultTracePath()
     const trace = ctx.options.debugLog === false ? undefined : createTrace(debugPath)
-    if (!shared) shared = registry[SHARED] = create(clientId, largeImage, idleMs, maxDetailsLength, showSpend, trace)
+    if (!shared) shared = registry[SHARED] = create(clientId, largeImage, idleMs, maxDetailsLength, trace)
     const mine = shared
     mine.refs++
     mine.contexts.push(ctx)

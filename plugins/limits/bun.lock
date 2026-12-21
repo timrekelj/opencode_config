@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "usage-view",
+      "name": "limits",
       "dependencies": {
         "@opencode/plugin": "2.6.3",
       },

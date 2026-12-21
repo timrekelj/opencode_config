@@ -56,14 +56,8 @@ export class Presence {
   /** Whether the presence was visible just before the event being applied. */
   private shown = false
   private lastEventAt = 0
-  private spend: string | undefined
 
   constructor(private options: PresenceOptions) {}
-
-  /** Text for the large image tooltip, e.g. "Spent today: $4.20"; undefined shows "OpenCode". */
-  setSpend(text: string | undefined) {
-    this.spend = text
-  }
 
   isWorking() {
     return this.working
@@ -125,7 +119,7 @@ export class Presence {
       details,
       state: name ? `${status} · ${name}` : status,
       timestamps: { start: this.since },
-      assets: { large_image: this.options.largeImage, large_text: this.spend?.slice(0, DISCORD_DETAILS_LIMIT) || "OpenCode" },
+      assets: { large_image: this.options.largeImage, large_text: "OpenCode" },
     }
   }
 }

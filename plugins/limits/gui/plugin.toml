@@ -1,8 +1,8 @@
 #:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
-id = "usage-view"
-name = "Usage"
+id = "limits"
+name = "Limits"
 version = "0.1.0"
 contract = "1.21"
 entry = "init.ts"
-description = "Token usage, estimated API cost, tool reliability and subscription limits"
+description = "Subscription limits for Claude Code, Codex and OpenCode Go"
 capabilities = ["server-write"]
