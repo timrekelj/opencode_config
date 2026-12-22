@@ -6,6 +6,7 @@
     "./plugins/x-view",
     "./plugins/task-manager",
     "./plugins/limits",
+    "./plugins/mistral-vibe",
     {
       "package": "./plugins/discord-presence",
       "options": {

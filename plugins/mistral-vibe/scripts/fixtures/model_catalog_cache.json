@@ -1,0 +1,94 @@
+{
+ "oidc:v1:test": {
+  "stored_at_timestamp": 1797874522,
+  "payload": {
+   "models": [
+    {
+     "id": "mistral-5-0-flash",
+     "label": "Mistral 5 Flash (Preview)",
+     "aliases": [
+      "mistral-5-flash",
+      "mistral-flash-5-0"
+     ],
+     "publisher": "mistral",
+     "recommended": false,
+     "group": null,
+     "max_context_length": 1048576,
+     "parameters": {
+      "temperature": 1.0,
+      "reasoning": [
+       "low",
+       "high",
+       "max"
+      ],
+      "auto_compact_threshold": 400000
+     },
+     "capabilities": {
+      "completion_chat": true,
+      "function_calling": true,
+      "vision": true
+     },
+     "requires": null,
+     "provider": null
+    },
+    {
+     "id": "mistral-medium-latest",
+     "label": "Mistral Medium 3.5",
+     "aliases": [
+      "mistral-medium",
+      "mistral-medium-3.5",
+      "mistral-vibe-cli-latest"
+     ],
+     "publisher": "mistral",
+     "recommended": false,
+     "group": null,
+     "max_context_length": 262144,
+     "parameters": {
+      "temperature": 1.0,
+      "reasoning": [
+       "none",
+       "high"
+      ],
+      "auto_compact_threshold": null
+     },
+     "capabilities": {
+      "completion_chat": true,
+      "function_calling": true,
+      "vision": true
+     },
+     "requires": null,
+     "provider": null
+    },
+    {
+     "id": "zai-glm-5-3",
+     "label": "GLM 5.3 (Mistral Hosted)",
+     "aliases": [
+      "glm-5-3",
+      "zai-glm-5",
+      "zai-glm-latest"
+     ],
+     "publisher": "zai",
+     "recommended": false,
+     "group": null,
+     "max_context_length": 1048576,
+     "parameters": {
+      "temperature": 1.0,
+      "reasoning": [
+       "low",
+       "high",
+       "max"
+      ],
+      "auto_compact_threshold": 400000
+     },
+     "capabilities": {
+      "completion_chat": true,
+      "function_calling": true,
+      "vision": false
+     },
+     "requires": null,
+     "provider": null
+    }
+   ]
+  }
+ }
+}
